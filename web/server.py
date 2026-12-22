@@ -904,7 +904,7 @@ def run_web_server(host="127.0.0.1", http_port=5000, https_port=5001, enable_htt
             print(f"[!] Avertissement certificats SSL : {exc}")
             ssl_ctx = None
 
-    if host == "0.0.0.0" and enable_http:
+    if host == "0.0.0.0" and enable_http:  # nosec B104 - warning check only
         print("[!] AVERTISSEMENT SÉCURITÉ : HTTP en clair exposé sur le réseau local.")
 
     print("\n" + "=" * 62)
@@ -946,7 +946,7 @@ if __name__ == "__main__":
     if lan_mode:
         # Sur le réseau local, HTTPS uniquement par défaut
         run_web_server(
-            host="0.0.0.0",
+            host="0.0.0.0",  # nosec B104 - explicit opt-in --lan HTTPS mode
             enable_https=True,
             enable_http=unsafe_http_lan,
             https_port=5001,

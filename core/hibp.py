@@ -21,7 +21,7 @@ def check_pwned_password(password: str) -> Tuple[int, str]:
         return 0, "Mot de passe vide."
 
     # 1. Calcul du hash SHA-1 en majuscules
-    sha1_hash = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+    sha1_hash = hashlib.sha1(password.encode("utf-8"), usedforsecurity=False).hexdigest().upper()
     prefix = sha1_hash[:5]
     suffix = sha1_hash[5:]
 
@@ -33,7 +33,7 @@ def check_pwned_password(password: str) -> Tuple[int, str]:
 
     try:
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=6) as response:
+        with urllib.request.urlopen(req, timeout=6) as response:  # nosec B310 - fixed HTTPS HIBP endpoint
             content = response.read().decode("utf-8")
     except urllib.error.URLError as exc:
         raise ConnectionError(f"Impossible de joindre le service de vérification : {exc}") from exc
