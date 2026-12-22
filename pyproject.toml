@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "passguard"
+version = "3.0.0"
+description = "Gestionnaire de mots de passe local chiffré en cascade (Argon2id, AES-256-GCM + ChaCha20-Poly1305)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "cryptography>=42.0.0",
+    "argon2-cffi>=23.1.0",
+    "customtkinter>=5.2.0",
+    "flask>=3.0.0",
+    "werkzeug>=3.0.0",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.0.0"]
+
+[project.scripts]
+passguard = "run:main"
+
+[tool.setuptools]
+py-modules = ["run"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "gui*", "web*"]

@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "PassGuard — Remplissage Sécurisé",
+  "version": "1.0.0",
+  "description": "Remplissage automatique et ultra-sécurisé de vos identifiants et mots de passe avec votre coffre PassGuard.",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*",
+    "https://127.0.0.1:5000/*",
+    "https://localhost:5000/*",
+    "https://127.0.0.1:5001/*",
+    "https://localhost:5001/*"
+  ],
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["scripts/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

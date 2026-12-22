@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PassGuard">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <title>PassGuard Web — Coffre-Fort Sécurisé</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-surface: #161b22;
+      --card-bg: #161f2c;
+      --card-hover: #1c283a;
+      --border: #30363d;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: #3b82f6;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-glow: rgba(59, 130, 246, 0.25);
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --text-dim: #6e7681;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+    /* Header */
+    header {
+      background: rgba(18, 25, 36, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: background var(--transition);
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      user-select: none;
+    }
+    .logo span {
+      background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    #header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+      user-select: none;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    .btn-danger {
+      background: var(--danger);
+    }
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+    .btn-success {
+      background: var(--success);
+    }
+    .btn-success:hover {
+      background: var(--success-hover);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--text-muted);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 18px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color var(--transition);
+    }
+
+    /* Inputs, Selects & Textareas */
+    input, select, textarea {
+      width: 100%;
+      background: #0b1017;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      margin-top: 6px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+      background: #0f1520;
+    }
+    input::placeholder, textarea::placeholder {
+      color: var(--text-dim);
+    }
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: inline-block;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #21262d;
+      height: 8px;
+      border-radius: 4px;
+      outline: none;
+      border: none;
+      padding: 0;
+      margin: 10px 0 16px;
+      box-shadow: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s, background var(--transition-fast);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #60a5fa;
+    }
+
+    /* Auth Box */
+    .auth-box {
+      max-width: 480px;
+      margin: 48px auto;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-lg);
+      background: linear-gradient(180deg, #182230 0%, #131b26 100%);
+    }
+    .auth-box h2 {
+      margin-bottom: 8px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Nav Tabs Bar */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 5px;
+      margin-bottom: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Search Bar & Entry Cards */
+    .search-bar-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-bar-container input {
+      margin: 0;
+    }
+    .search-bar-container select {
+      width: 170px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .entry-card:hover {
+      border-color: var(--primary);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+    .entry-card:active {
+      transform: translateY(0);
+    }
+    .entry-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .entry-title {
+      font-weight: 600;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .entry-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-sep {
+      color: var(--text-dim);
+      font-size: 0.75rem;
+    }
+    .entry-chevron {
+      color: var(--text-dim);
+      font-size: 1.3rem;
+      font-weight: 300;
+      transition: transform var(--transition-fast), color var(--transition-fast);
+      margin-left: 10px;
+      flex-shrink: 0;
+    }
+    .entry-card:hover .entry-chevron {
+      transform: translateX(4px);
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge-totp {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .badge-att {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* Quick File Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(59, 130, 246, 0.45);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+      background: rgba(59, 130, 246, 0.04);
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.18);
+    }
+
+    /* TOTP Authenticator Box */
+    .totp-box {
+      background: linear-gradient(135deg, rgba(30, 58, 95, 0.4) 0%, rgba(15, 30, 50, 0.6) 100%);
+      border: 1px dashed #3b82f6;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 16px 0;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.15);
+    }
+    .totp-code {
+      font-family: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #60a5fa;
+      letter-spacing: 6px;
+      text-shadow: 0 0 12px rgba(96, 165, 250, 0.4);
+      margin: 6px 0;
+    }
+    .totp-timer {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Modals with Blur & Scale Animation */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 16px;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal {
+      background: #161f2c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: modalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalSlideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 185, 129, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 300;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 640px) {
+      header {
+        padding: 10px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .logo {
+        justify-content: space-between;
+      }
+      #header-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 6px;
+      }
+      #header-actions .btn {
+        padding: 8px 10px;
+        font-size: 0.78rem;
+        text-align: center;
+        justify-content: center;
+      }
+      .container {
+        padding: 0 12px;
+        margin: 14px auto;
+      }
+      .card {
+        padding: 16px;
+        border-radius: var(--radius-sm);
+      }
+      .tab-btn {
+        padding: 8px 12px;
+        font-size: 0.82rem;
+      }
+      .modal {
+        padding: 18px;
+        max-height: 94vh;
+        border-radius: var(--radius);
+      }
+      .entry-card {
+        padding: 12px 14px;
+      }
+      .search-bar-container {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .search-bar-container select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      🛡️ <span>PassGuard Web</span>
+      <span id="protocol-badge" style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: #2c3e50; color: #95a5a6; margin-left: 6px;"></span>
+    </div>
+    <div id="header-actions" style="display: flex; gap: 8px; align-items: center;">
+      <a href="#" id="switch-https-btn" style="display: none; font-size: 0.78rem; text-decoration: none; padding: 5px 10px; border-radius: 6px; background: #1b382b; color: #2ecc71; border: 1px solid #27ae60; font-weight: 600;">🔒 Passer en HTTPS</a>
+      <button class="btn btn-sm btn-outline" id="duress-btn" style="display: none;" onclick="openDuressModal()">🎭 Coffre-Leurre</button>
+      <button class="btn btn-sm btn-outline" id="bio-btn" style="display: none;" onclick="openBiometricModal()">👆 Biométrie</button>
+      <button class="btn btn-sm btn-outline" id="kit-btn" style="display: none;" onclick="window.open('/api/emergency_kit', '_blank')">📄 Fiche Secours</button>
+      <button class="btn btn-sm btn-danger" id="lock-btn" style="display: none;" onclick="lockVault()">🔒 Verrouiller</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 1. Vue d'authentification -->
+    <div id="auth-view" class="auth-box card">
+      <h2>Déverrouiller le Coffre</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;" id="vault-info">Chargement des informations...</p>
+
+      <!-- Option Déverrouillage Biométrique si activé sur cet appareil -->
+      <div id="bio-unlock-section" style="display: none; margin-bottom: 18px;">
+        <button type="button" class="btn" style="width: 100%; padding: 12px; background: #27ae60; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="unlockWithBiometrics()">
+          <span>👆</span> <strong>Déverrouiller avec Biométrie</strong> (Face ID / Empreinte)
+        </button>
+        <div style="display: flex; align-items: center; text-align: center; margin-top: 15px; color: var(--text-muted); font-size: 0.8rem;">
+          <span style="flex: 1; height: 1px; background: var(--border);"></span>
+          <span style="padding: 0 10px;">ou mot de passe maître</span>
+          <span style="flex: 1; height: 1px; background: var(--border);"></span>
+        </div>
+      </div>
+
+      <form onsubmit="unlockVault(event)">
+        <label for="master-pwd">Mot de passe maître</label>
+        <input type="password" id="master-pwd" placeholder="Entrez votre mot de passe" required autofocus>
+
+        <div id="keyfile-section" style="margin-bottom: 18px; text-align: left; display: none; background: #132231; border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
+          <div style="font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; color: #3498db;">
+            🔑 Protection par Clé USB / Fichier Clé
+          </div>
+
+          <!-- Option 1 : Clé USB branchée sur le PC serveur -->
+          <div id="server-kf-container" style="margin-bottom: 10px;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="use-server-kf" checked style="width: auto; margin: 0;">
+              <span style="font-size: 0.82rem;">Clé branchée sur le PC (<code id="kf-name" style="font-size: 0.75rem;">passguard.key</code>)</span>
+            </label>
+          </div>
+
+          <div id="kf-server-warning" style="display: none; font-size: 0.8rem; color: #f39c12; margin-bottom: 10px;">
+            ⚠️ Clé USB non détectée sur le PC serveur.
+          </div>
+
+          <!-- Option 2 : Sélectionner passguard.key directement depuis cet appareil (téléphone/navigateur) -->
+          <div style="border-top: 1px dashed var(--border); padding-top: 8px;">
+            <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 4px;">
+              📁 Ou sélectionnez <code>passguard.key</code> depuis cet appareil :
+            </label>
+            <input type="file" id="keyfile-upload" accept=".key,*/*" style="font-size: 0.8rem; padding: 6px; margin: 0; background: var(--bg-dark); cursor: pointer;" onchange="onKeyFileSelected()">
+            <div id="kf-upload-status" style="font-size: 0.75rem; color: #2ecc71; margin-top: 4px; display: none;"></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; padding: 12px; margin-top: 5px;" id="unlock-submit-btn">🔓 Déverrouiller</button>
+      </form>
+      <div id="auth-error" style="color: var(--danger); font-size: 0.85rem; margin-top: 15px;"></div>
+    </div>
+
+    <!-- 2. Vue principale du coffre -->
+    <div id="dashboard-view" style="display: none;">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('tab-accounts')">🛡️ Mes Comptes</button>
+        <button class="tab-btn" onclick="showTab('tab-new')">➕ Nouveau</button>
+        <button class="tab-btn" onclick="showTab('tab-gen')">⚡ Générateur</button>
+        <button class="tab-btn" onclick="showTab('tab-health')">📊 Santé & Audit</button>
+        <button class="tab-btn" onclick="showTab('tab-trash')">🗑️ Corbeille</button>
+      </div>
+
+      <!-- Onglet Comptes -->
+      <div id="tab-accounts">
+        <div class="search-bar-container">
+          <input type="text" id="search-input" placeholder="🔍 Rechercher un compte ou document..." onkeyup="filterEntries()">
+          <select id="category-filter" onchange="filterEntries()">
+            <option value="Toutes">Toutes catégories</option>
+            <option value="Général">Général</option>
+            <option value="Personnel">Personnel</option>
+            <option value="Travail">Travail</option>
+            <option value="Finance">Finance</option>
+            <option value="Réseaux sociaux">Réseaux sociaux</option>
+            <option value="Web">Web</option>
+            <option value="Documents">📁 Documents</option>
+          </select>
+        </div>
+
+        <div id="entries-list"></div>
+      </div>
+
+      <!-- Onglet Nouveau Compte ou Document -->
+      <div id="tab-new" style="display: none;" class="card">
+        <!-- Option 1 : Importer un document directement -->
+        <div id="quick-file-dropzone" class="dropzone" onclick="document.getElementById('quick-file-input').click()">
+          <div style="font-size: 2.2rem; margin-bottom: 6px;">📥</div>
+          <div style="font-weight: 700; color: #60a5fa; font-size: 1.05rem;">Importer un document sécurisé directement</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 5px;">Cliquez ou glissez-déposez un fichier ici (scan, passeport, clé SSH, PDF, photo, etc.)</div>
+          <input type="file" id="quick-file-input" style="display: none;" onchange="handleQuickFileImport(event)">
+        </div>
+
+        <div style="display: flex; align-items: center; text-align: center; margin-bottom: 18px; color: var(--text-muted); font-size: 0.8rem;">
+          <span style="flex: 1; height: 1px; background: var(--border);"></span>
+          <span style="padding: 0 12px; font-weight: 500;">ou créer une fiche (mot de passe +/- document)</span>
+          <span style="flex: 1; height: 1px; background: var(--border);"></span>
+        </div>
+
+        <form onsubmit="createEntry(event)">
+          <label>Titre / Service <span id="title-req-star">*</span></label>
+          <input type="text" id="new-title" placeholder="ex: Google, GitHub, Contrat d'assurance" required>
+
+          <label>Catégorie</label>
+          <select id="new-cat">
+            <option value="Général">Général</option>
+            <option value="Personnel">Personnel</option>
+            <option value="Travail">Travail</option>
+            <option value="Finance">Finance</option>
+            <option value="Réseaux sociaux">Réseaux sociaux</option>
+            <option value="Web">Web</option>
+            <option value="Documents">📁 Documents & Fichiers</option>
+          </select>
+
+          <label>Identifiant / Email</label>
+          <input type="text" id="new-user" placeholder="contact@domaine.com">
+
+          <label>Mot de passe <span id="pwd-req-star">*</span> <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Optionnel si document joint)</span></label>
+          <div style="display: flex; gap: 8px;">
+            <input type="password" id="new-pwd" placeholder="Mot de passe fort" required style="margin-bottom: 0;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordVisibility('new-pwd')">👁</button>
+            <button type="button" class="btn btn-sm" onclick="quickFillPassword()">⚡ Générer</button>
+          </div>
+
+          <label style="margin-top: 12px; display: block;">📎 Joindre un document chiffré (Optionnel)</label>
+          <div style="background: #0f151d; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-top: 5px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="new-entry-file" class="btn btn-sm" style="cursor: pointer; background: #2471a3; margin: 0; font-size: 0.8rem;">Choisir un fichier</label>
+              <input type="file" id="new-entry-file" style="display: none;" onchange="onNewEntryFileSelected(event)">
+              <span id="new-entry-file-name" style="font-size: 0.85rem; color: var(--text-muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; flex: 1;">Aucun document sélectionné</span>
+              <button type="button" id="new-entry-file-clear" class="btn btn-sm btn-danger" style="display: none; padding: 2px 8px; font-size: 0.75rem;" onclick="clearNewEntryFile()">✕</button>
+            </div>
+          </div>
+
+          <label style="margin-top: 12px; display: block;">Clé secrète 2FA (TOTP)</label>
+          <input type="text" id="new-totp" placeholder="JBSWY3DPEHPK3PXP ou otpauth://...">
+
+          <label>Site Web / URL</label>
+          <input type="url" id="new-url" placeholder="https://...">
+
+          <label>Notes confidentielles</label>
+          <textarea id="new-notes" rows="3" placeholder="Informations complémentaires..."></textarea>
+
+          <button type="submit" class="btn btn-success" style="width: 100%; padding: 12px; margin-top: 10px;">Enregistrer la fiche</button>
+        </form>
+      </div>
+
+      <!-- Onglet Générateur -->
+      <div id="tab-gen" style="display: none;" class="card">
+        <h3>Générateur de Mots de Passe & Passphrases</h3>
+        <div style="margin: 15px 0;">
+          <input type="text" id="gen-result" readonly style="font-family: monospace; font-size: 1.1rem; text-align: center;">
+          <div style="display: flex; gap: 8px;">
+            <button class="btn" style="flex: 1;" onclick="copyText(document.getElementById('gen-result').value, 'Mot de passe')">📋 Copier</button>
+            <button class="btn btn-outline" style="flex: 1;" onclick="runGenerator()">🔄 Regénérer</button>
+          </div>
+        </div>
+
+        <label>Type de génération</label>
+        <select id="gen-type" onchange="toggleGenType()">
+          <option value="password">Mot de passe aléatoire complexe (CSPRNG)</option>
+          <option value="passphrase">Phrase de passe Diceware en français</option>
+        </select>
+
+        <div id="gen-pwd-options">
+          <label>Longueur : <span id="pwd-len-val">18</span> caractères</label>
+          <input type="range" id="gen-len" min="8" max="64" value="18" oninput="document.getElementById('pwd-len-val').innerText=this.value; runGenerator();">
+        </div>
+
+        <div id="gen-pass-options" style="display: none;">
+          <label>Nombre de mots : <span id="pass-len-val">5</span> mots</label>
+          <input type="range" id="gen-words" min="3" max="7" value="5" oninput="document.getElementById('pass-len-val').innerText=this.value; runGenerator();">
+        </div>
+      </div>
+
+      <!-- Onglet Santé & Audit -->
+      <div id="tab-health" style="display: none;" class="card">
+        <h3>Tableau de Bord de Sécurité & Audit</h3>
+        <div style="text-align: center; margin: 20px 0;">
+          <div id="health-score" style="font-size: 3.5rem; font-weight: bold; color: var(--success);">--/100</div>
+          <div id="health-rating" style="font-size: 1.1rem; color: var(--text-muted);">Calcul de santé...</div>
+        </div>
+        <button class="btn" style="width: 100%; margin-bottom: 20px;" onclick="loadHealth(true)">🔍 Vérifier les fuites en masse (K-Anonymat)</button>
+        <div id="health-details"></div>
+      </div>
+
+      <!-- Onglet Corbeille -->
+      <div id="tab-trash" style="display: none;" class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h3>Comptes supprimés (Corbeille)</h3>
+          <button class="btn btn-danger btn-sm" onclick="emptyTrash()">🗑️ Vider la corbeille</button>
+        </div>
+        <div id="trash-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Détail Compte -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 id="modal-title">Détails du compte</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+
+      <div id="modal-content"></div>
+
+      <div style="display: flex; gap: 8px; margin-top: 20px;">
+        <button class="btn btn-danger btn-sm" id="modal-del-btn">🗑️ Supprimer</button>
+        <button class="btn btn-outline btn-sm" style="margin-left: auto;" onclick="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Coffre-Leurre -->
+  <div class="modal-overlay" id="duress-modal">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3>🎭 Coffre-Leurre (Contrainte)</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeDuressModal()">✕</button>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 15px;">
+        En cas d'extorsion ou de menace physique, entrez votre mot de passe de contrainte lors du déverrouillage.<br>
+        <strong>Plausible Deniability :</strong> Il est cryptographiquement impossible pour un attaquant de prouver l'existence de votre véritable coffre.
+      </div>
+      <div id="duress-status-banner" style="padding: 10px 12px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; margin-bottom: 15px;"></div>
+
+      <div id="duress-form-container">
+        <label>Nouveau mot de passe de contrainte (min. 8 caractères)</label>
+        <input type="password" id="duress-pwd" placeholder="Mot de passe alternatif secret">
+
+        <label>Confirmer le mot de passe</label>
+        <input type="password" id="duress-pwd-confirm" placeholder="Confirmez le mot de passe">
+
+        <div style="display: flex; gap: 8px; margin-top: 15px;">
+          <button class="btn btn-success" style="flex: 1;" onclick="submitDuressSetup()">💾 Enregistrer</button>
+          <button class="btn btn-danger" id="duress-disable-btn" style="display: none;" onclick="submitDuressDisable()">Désactiver</button>
+        </div>
+      </div>
+      <div id="duress-feedback" style="margin-top: 10px; font-size: 0.85rem;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Biométrie WebAuthn -->
+  <div class="modal-overlay" id="bio-modal">
+    <div class="modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3>👆 Déverrouillage Biométrique</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeBiometricModal()">✕</button>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 15px;">
+        Associez votre capteur biométrique (Face ID, Touch ID, Empreinte Android, Windows Hello) pour déverrouiller instantanément PassGuard sur cet appareil sans avoir à retaper votre mot de passe maître.
+      </div>
+
+      <div id="bio-https-warning" style="display: none; background: #3d2407; border: 1px solid #f39c12; color: #f39c12; padding: 10px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 15px;">
+        ⚠️ <strong>HTTPS requis :</strong> Les navigateurs exigent une connexion sécurisée (HTTPS ou localhost) pour autoriser Face ID / l'empreinte. Connectez-vous sur <code>https://...:5000</code> pour l'activer.
+      </div>
+
+      <div id="bio-status-info" style="padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; margin-bottom: 15px;"></div>
+
+      <div id="bio-actions">
+        <button class="btn btn-success" id="bio-enroll-action-btn" style="width: 100%; margin-bottom: 8px;" onclick="enrollBiometrics()">
+          👆 Activer Face ID / Empreinte sur cet appareil
+        </button>
+        <button class="btn btn-outline btn-danger" id="bio-remove-action-btn" style="display: none; width: 100%;" onclick="disableBiometrics()">
+          Désactiver la biométrie sur cet appareil
+        </button>
+      </div>
+      <div id="bio-feedback" style="margin-top: 10px; font-size: 0.85rem;"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    let currentEntries = [];
+    let totpInterval = null;
+    let wasUnlocked = false;
+
+    function onKeyFileSelected() {
+      const fileInput = document.getElementById('keyfile-upload');
+      const statusDiv = document.getElementById('kf-upload-status');
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        statusDiv.style.display = 'block';
+        statusDiv.innerText = `✔ ${file.name} (${file.size} octets) prêt.`;
+        const useKfBox = document.getElementById('use-server-kf');
+        if (useKfBox) useKfBox.checked = false;
+      } else {
+        statusDiv.style.display = 'none';
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        window._lastStatus = data;
+
+        const isHttps = location.protocol === 'https:';
+        const protoBadge = document.getElementById('protocol-badge');
+        const switchHttpsBtn = document.getElementById('switch-https-btn');
+        if (protoBadge) {
+          protoBadge.innerText = isHttps ? '🔒 HTTPS (Port 5001)' : '🔓 HTTP (Port 5000)';
+          protoBadge.style.background = isHttps ? '#196f3d' : '#2c3e50';
+          protoBadge.style.color = '#ecf0f1';
+        }
+        if (switchHttpsBtn) {
+          if (!isHttps && data.local_ip) {
+            const httpsPort = data.https_port || 5001;
+            const targetHost = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'localhost' : data.local_ip;
+            switchHttpsBtn.href = `https://${targetHost}:${httpsPort}`;
+            switchHttpsBtn.style.display = 'inline-block';
+          } else {
+            switchHttpsBtn.style.display = 'none';
+          }
+        }
+        
+        if (data.unlocked) {
+          const firstOpen = !wasUnlocked;
+          wasUnlocked = true;
+          document.getElementById('auth-view').style.display = 'none';
+          document.getElementById('dashboard-view').style.display = 'block';
+          document.getElementById('lock-btn').style.display = 'inline-block';
+          document.getElementById('kit-btn').style.display = 'inline-block';
+          document.getElementById('duress-btn').style.display = data.is_duress ? 'none' : 'inline-block';
+          document.getElementById('bio-btn').style.display = 'inline-block';
+          if (firstOpen || currentEntries.length === 0) {
+            loadEntries();
+          }
+        } else {
+          if (wasUnlocked) {
+            wasUnlocked = false;
+            currentEntries = [];
+            document.getElementById('entries-list').innerHTML = '';
+            closeModal();
+            closeDuressModal();
+            closeBiometricModal();
+            showToast("⚠️ Clé USB débranchée ou coffre verrouillé !");
+          }
+          document.getElementById('auth-view').style.display = 'block';
+          document.getElementById('dashboard-view').style.display = 'none';
+          document.getElementById('lock-btn').style.display = 'none';
+          document.getElementById('kit-btn').style.display = 'none';
+          document.getElementById('duress-btn').style.display = 'none';
+          document.getElementById('bio-btn').style.display = 'none';
+
+          const hasBioKey = !!localStorage.getItem('pg_bio_key');
+          const bioSupported = !!(window.PublicKeyCredential && isSecureOrLocal());
+          const bioSection = document.getElementById('bio-unlock-section');
+          if (bioSection) {
+            bioSection.style.display = (hasBioKey && bioSupported) ? 'block' : 'none';
+          }
+          
+          let infoText = `Fichier : <strong>${data.vault_filename}</strong>`;
+          if (data.requires_keyfile) {
+            infoText += `<br><span style="color: #3498db;">🔑 Protégé par Clé USB physique</span>`;
+            document.getElementById('keyfile-section').style.display = 'block';
+            if (data.has_server_keyfile) {
+              document.getElementById('server-kf-container').style.display = 'block';
+              document.getElementById('kf-name').innerText = data.server_keyfile_path;
+              document.getElementById('use-server-kf').checked = true;
+              document.getElementById('kf-server-warning').style.display = 'none';
+            } else {
+              document.getElementById('server-kf-container').style.display = 'none';
+              document.getElementById('use-server-kf').checked = false;
+              document.getElementById('kf-server-warning').style.display = 'block';
+            }
+          } else {
+            document.getElementById('keyfile-section').style.display = 'none';
+          }
+          document.getElementById('vault-info').innerHTML = infoText;
+        }
+      } catch (err) {
+        console.error("Erreur status:", err);
+      }
+    }
+
+    async function unlockVault(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('master-pwd').value;
+      const useKfBox = document.getElementById('use-server-kf');
+      const useKf = useKfBox ? useKfBox.checked : false;
+      const fileInput = document.getElementById('keyfile-upload');
+      const errBox = document.getElementById('auth-error');
+      errBox.innerText = "Déchiffrement Argon2id en cours...";
+
+      let keyfileB64 = null;
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        try {
+          keyfileB64 = await readFileAsBase64(fileInput.files[0]);
+        } catch (err) {
+          errBox.innerText = "Impossible de lire le fichier clé sélectionné.";
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch('/api/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            password: pwd,
+            use_server_keyfile: useKf,
+            keyfile_b64: keyfileB64,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          errBox.innerText = "";
+          document.getElementById('master-pwd').value = "";
+          if (fileInput) fileInput.value = "";
+          const statusDiv = document.getElementById('kf-upload-status');
+          if (statusDiv) statusDiv.style.display = 'none';
+          await checkStatus();
+          showToast("✔ Coffre déverrouillé !");
+        } else {
+          errBox.innerText = data.error || "Erreur de mot de passe.";
+        }
+      } catch (err) {
+        errBox.innerText = "Erreur de connexion au serveur.";
+      }
+    }
+
+    async function lockVault() {
+      await fetch('/api/lock', { method: 'POST' });
+      clearInterval(totpInterval);
+      wasUnlocked = false;
+      currentEntries = [];
+      document.getElementById('entries-list').innerHTML = '';
+      closeModal();
+      checkStatus();
+      showToast("Coffre verrouillé.");
+    }
+
+    async function loadEntries() {
+      const q = document.getElementById('search-input').value;
+      const cat = document.getElementById('category-filter').value;
+      const res = await fetch(`/api/entries?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}`);
+      if (res.status === 401 || res.status === 403) {
+        checkStatus();
+        return;
+      }
+      const data = await res.json();
+      currentEntries = data.entries || [];
+      renderEntries(currentEntries);
+    }
+
+    function getCategoryIcon(cat, title) {
+      const c = (cat || '').toLowerCase();
+      const t = (title || '').toLowerCase();
+      if (c.includes('doc') || t.endsWith('.pdf') || t.endsWith('.docx') || t.endsWith('.key') || t.endsWith('.crt') || t.endsWith('.pem') || t.endsWith('.txt')) return '📁';
+      if (c.includes('finan') || c.includes('banque')) return '💳';
+      if (c.includes('travail') || c.includes('pro')) return '💼';
+      if (c.includes('perso')) return '👤';
+      if (c.includes('socia') || c.includes('réseau') || c.includes('reseau')) return '💬';
+      if (c.includes('web')) return '🌐';
+      return '🔑';
+    }
+
+    function renderEntries(entries) {
+      const container = document.getElementById('entries-list');
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; color: var(--text-muted); padding: 48px 20px; background: rgba(255,255,255,0.02); border-radius: var(--radius); border: 1px dashed var(--border);">
+            <div style="font-size: 2.2rem; margin-bottom: 8px;">🔍</div>
+            <div style="font-weight: 600; font-size: 1rem; color: var(--text);">Aucun élément trouvé</div>
+            <div style="font-size: 0.85rem; margin-top: 4px;">Ajoutez un nouveau compte ou document depuis l'onglet « ➕ Nouveau »</div>
+          </div>`;
+        return;
+      }
+      container.innerHTML = entries.map(e => {
+        const icon = getCategoryIcon(e.category, e.title);
+        const hasAtt = (e.attachments_count && e.attachments_count > 0) || (e.attachments && e.attachments.length > 0);
+        return `
+        <div class="entry-card" onclick="openEntryDetail('${e.id}')">
+          <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
+            <div class="entry-avatar">${icon}</div>
+            <div style="min-width: 0;">
+              <div class="entry-title">
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(e.title)}</span>
+                ${e.has_totp ? '<span class="badge badge-totp">⏱️ 2FA</span>' : ''}
+                ${hasAtt ? `<span class="badge badge-att">📎 ${e.attachments_count || (e.attachments ? e.attachments.length : 1)}</span>` : ''}
+              </div>
+              <div class="entry-sub">
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(e.username || 'Sans identifiant')}</span>
+                <span class="sub-sep">•</span>
+                <span>${escapeHtml(e.category)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="entry-chevron">›</div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    async function openEntryDetail(id) {
+      const res = await fetch(`/api/entries/${id}`);
+      if (res.status === 401 || res.status === 403) {
+        checkStatus();
+        return;
+      }
+      const data = await res.json();
+      const e = data.entry;
+      if (!e) return;
+
+      document.getElementById('modal-title').innerText = e.title;
+      
+      let totpHtml = '';
+      if (e.totp_token) {
+        totpHtml = `
+          <div class="totp-box">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px;">CODE 2FA (AUTHENTICATOR)</div>
+            <div class="totp-code" id="live-totp-val">${e.totp_token}</div>
+            <div class="totp-timer" id="live-totp-timer">Expire dans ${e.totp_remaining}s</div>
+            <button class="btn btn-sm btn-outline" style="margin-top: 8px;" onclick="copyText('${e.totp_token.replace(' ', '')}', 'Code 2FA')">Copier le code 2FA</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-content').innerHTML = `
+        <label>Identifiant / Email</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" value="${escapeHtml(e.username)}" readonly>
+          <button class="btn btn-sm" onclick="copyText('${escapeJs(e.username)}', 'Identifiant')">Copier</button>
+        </div>
+
+        <label>Mot de passe</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="password" id="modal-pwd-field" value="${escapeHtml(e.password)}" readonly>
+          <button class="btn btn-outline btn-sm" onclick="togglePasswordVisibility('modal-pwd-field')">👁</button>
+          <button class="btn btn-success btn-sm" onclick="copyText('${escapeJs(e.password)}', 'Mot de passe')">Copier</button>
+        </div>
+
+        ${totpHtml}
+
+        ${e.url ? `
+          <label>Site Web</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" value="${escapeHtml(e.url)}" readonly>
+            <a href="${escapeHtml(e.url)}" target="_blank" class="btn btn-outline btn-sm" style="display: flex; align-items: center;">Ouvrir ↗</a>
+          </div>
+        ` : ''}
+
+        ${e.notes ? `
+          <label>Notes confidentielles</label>
+          <textarea rows="3" readonly>${escapeHtml(e.notes)}</textarea>
+        ` : ''}
+
+        ${e.history && e.history.length > 0 ? `
+          <label style="margin-top: 10px;">🕒 Historique des anciens mots de passe (${e.history.length})</label>
+          <div style="background: #151d27; border-radius: 6px; padding: 8px; font-size: 0.8rem; font-family: monospace;">
+            ${e.history.map(h => `<div>• ${escapeHtml(h.password)} <span style="color: var(--text-muted);">(${h.changed_at.substring(0,10)})</span></div>`).join('')}
+          </div>
+        ` : ''}
+
+        <!-- Section Pièces Jointes Chiffrées -->
+        <div style="margin-top: 15px; border-top: 1px dashed var(--border); padding-top: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label style="font-size: 0.85rem; font-weight: bold; color: #3498db; margin: 0;">📎 Pièces jointes chiffrées (${(e.attachments || []).length})</label>
+            <label for="att-upload-input" class="btn btn-sm" style="cursor: pointer; background: #2471a3; margin: 0; font-size: 0.78rem;">➕ Joindre un fichier</label>
+            <input type="file" id="att-upload-input" style="display: none;" onchange="uploadAttachment('${e.id}')">
+          </div>
+          <div id="attachments-list-container">
+            ${renderAttachmentsList(e.id, e.attachments || [])}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-del-btn').onclick = () => deleteEntry(e.id);
+      document.getElementById('detail-modal').style.display = 'flex';
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 o';
+      const k = 1024;
+      const sizes = ['o', 'Ko', 'Mo', 'Go'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function getFileIcon(name) {
+      const ext = (name || '').split('.').pop().toLowerCase();
+      if (['pdf'].includes(ext)) return '📄';
+      if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return '🖼️';
+      if (['key', 'pem', 'pub', 'crt', 'cer'].includes(ext)) return '🔑';
+      if (['zip', 'tar', 'gz', '7z', 'rar'].includes(ext)) return '📦';
+      if (['txt', 'md', 'json', 'csv'].includes(ext)) return '📝';
+      return '📎';
+    }
+
+    function renderAttachmentsList(entryId, attachments) {
+      if (!attachments || attachments.length === 0) {
+        return `<div style="font-size: 0.82rem; color: var(--text-muted); font-style: italic; padding: 8px 0;">Aucun document confidentiel rattaché (scan, clé SSH, certificat...).</div>`;
+      }
+      return attachments.map(a => `
+        <div style="display: flex; align-items: center; justify-content: space-between; background: #0b1017; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 8px; transition: border-color var(--transition-fast);">
+          <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; min-width: 0;">
+            <span style="font-size: 1.35rem; flex-shrink: 0;">${getFileIcon(a.name)}</span>
+            <div style="overflow: hidden; min-width: 0;">
+              <div style="font-size: 0.88rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${formatFileSize(a.size)} ${a.added_at ? '• ' + a.added_at.substring(0, 10) : ''}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-shrink: 0; margin-left: 10px;">
+            <a href="/api/entries/${entryId}/attachments/${a.id}" class="btn btn-sm btn-outline" style="text-decoration: none; padding: 6px 12px; font-size: 0.8rem;" title="Télécharger le fichier déchiffré">⬇️ Télécharger</a>
+            <button type="button" class="btn btn-sm btn-danger" style="padding: 6px 10px; font-size: 0.8rem;" onclick="deleteAttachment('${entryId}', '${a.id}', '${escapeJs(a.name)}')" title="Supprimer la pièce jointe">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function uploadAttachment(entryId) {
+      const input = document.getElementById('att-upload-input');
+      if (!input || !input.files || input.files.length === 0) return;
+      const file = input.files[0];
+      if (file.size > 15 * 1024 * 1024) {
+        alert("Le fichier dépasse la limite maximale autorisée de 15 Mo.");
+        input.value = '';
+        return;
+      }
+      showToast(`Chiffrement et ajout de ${file.name}...`);
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await fetch(`/api/entries/${entryId}/attachments`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`✔ ${file.name} chiffré et rattaché !`);
+          await openEntryDetail(entryId);
+          loadEntries();
+        } else {
+          alert(data.error || "Erreur lors du téléversement.");
+        }
+      } catch (err) {
+        alert("Erreur de communication avec le serveur.");
+      }
+      input.value = '';
+    }
+
+    async function deleteAttachment(entryId, attId, attName) {
+      if (!confirm(`Supprimer définitivement la pièce jointe "${attName}" ?`)) return;
+      try {
+        const res = await fetch(`/api/entries/${entryId}/attachments/${attId}`, {
+          method: 'DELETE',
+        });
+        if (res.ok) {
+          showToast("Pièce jointe supprimée.");
+          await openEntryDetail(entryId);
+          loadEntries();
+        } else {
+          alert("Erreur lors de la suppression.");
+        }
+      } catch (err) {
+        alert("Erreur de communication avec le serveur.");
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').style.display = 'none';
+    }
+
+    function onNewEntryFileSelected(event) {
+      const fileInput = event.target;
+      if (fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        document.getElementById('new-entry-file-name').innerText = `📎 ${file.name} (${formatFileSize(file.size)})`;
+        document.getElementById('new-entry-file-clear').style.display = 'inline-block';
+
+        // Remplir le titre si vide
+        const titleInput = document.getElementById('new-title');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name;
+        }
+        // Basculer la catégorie en Documents si Général
+        const catSelect = document.getElementById('new-cat');
+        if (catSelect.value === 'Général') {
+          catSelect.value = 'Documents';
+        }
+        // Rendre le mot de passe optionnel
+        const pwdInput = document.getElementById('new-pwd');
+        pwdInput.removeAttribute('required');
+        const pwdStar = document.getElementById('pwd-req-star');
+        if (pwdStar) pwdStar.style.display = 'none';
+      } else {
+        clearNewEntryFile();
+      }
+    }
+
+    function clearNewEntryFile() {
+      const fileInput = document.getElementById('new-entry-file');
+      if (fileInput) fileInput.value = '';
+      const nameSpan = document.getElementById('new-entry-file-name');
+      if (nameSpan) nameSpan.innerText = 'Aucun document sélectionné';
+      const clearBtn = document.getElementById('new-entry-file-clear');
+      if (clearBtn) clearBtn.style.display = 'none';
+      const pwdInput = document.getElementById('new-pwd');
+      if (pwdInput) {
+        pwdInput.setAttribute('required', 'required');
+      }
+      const pwdStar = document.getElementById('pwd-req-star');
+      if (pwdStar) pwdStar.style.display = 'inline';
+    }
+
+    async function handleQuickFileImport(event) {
+      const fileInput = event.target;
+      if (!fileInput.files || fileInput.files.length === 0) return;
+      const file = fileInput.files[0];
+      if (file.size > 15 * 1024 * 1024) {
+        alert("Le document dépasse la taille maximale autorisée de 15 Mo.");
+        fileInput.value = '';
+        return;
+      }
+      showToast(`Chiffrement direct de "${file.name}"...`);
+      const formData = new FormData();
+      formData.append('title', file.name);
+      formData.append('category', 'Documents');
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/api/entries', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`✔ Document "${file.name}" chiffré et stocké !`);
+          fileInput.value = '';
+          showTab('tab-accounts');
+          await loadEntries();
+          if (data.entry && data.entry.id) {
+            openEntryDetail(data.entry.id);
+          }
+        } else {
+          alert(data.error || "Erreur lors de l'import du fichier.");
+        }
+      } catch (err) {
+        alert("Erreur de communication avec le serveur.");
+      }
+      fileInput.value = '';
+    }
+
+    async function createEntry(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('new-entry-file');
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+
+      const formData = new FormData();
+      formData.append('title', document.getElementById('new-title').value);
+      formData.append('category', document.getElementById('new-cat').value);
+      formData.append('username', document.getElementById('new-user').value);
+      formData.append('password', document.getElementById('new-pwd').value);
+      formData.append('totp_secret', document.getElementById('new-totp').value);
+      formData.append('url', document.getElementById('new-url').value);
+      formData.append('notes', document.getElementById('new-notes').value);
+
+      if (hasFile) {
+        formData.append('file', fileInput.files[0]);
+      }
+
+      showToast("Chiffrement et enregistrement...");
+      try {
+        const res = await fetch('/api/entries', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast("✔ Fiche enregistrée avec succès !");
+          e.target.reset();
+          clearNewEntryFile();
+          showTab('tab-accounts');
+          await loadEntries();
+          if (data.entry && data.entry.id) {
+            openEntryDetail(data.entry.id);
+          }
+        } else {
+          alert(data.error || "Erreur lors de l'enregistrement.");
+        }
+      } catch (err) {
+        alert("Erreur de communication avec le serveur.");
+      }
+    }
+
+    async function deleteEntry(id) {
+      if (!confirm("Déplacer ce compte vers la corbeille ?")) return;
+      await fetch(`/api/entries/${id}`, { method: 'DELETE' });
+      closeModal();
+      showToast("Compte déplacé vers la corbeille.");
+      loadEntries();
+    }
+
+    async function loadTrash() {
+      const res = await fetch('/api/trash');
+      const data = await res.json();
+      const list = document.getElementById('trash-list');
+      if (!data.trash || data.trash.length === 0) {
+        list.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 20px;">La corbeille est vide.</p>`;
+        return;
+      }
+      list.innerHTML = data.trash.map(e => `
+        <div class="entry-card" style="opacity: 0.8;">
+          <div>
+            <div class="entry-title">${escapeHtml(e.title)}</div>
+            <div class="entry-sub">${escapeHtml(e.username)} • Supprimé le ${e.deleted_at.substring(0,10)}</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="restoreEntry('${e.id}')">Restaurer</button>
+        </div>
+      `).join('');
+    }
+
+    async function restoreEntry(id) {
+      await fetch(`/api/trash/${id}/restore`, { method: 'POST' });
+      showToast("Compte restauré !");
+      loadTrash();
+      loadEntries();
+    }
+
+    async function emptyTrash() {
+      if (!confirm("Voulez-vous vider définitivement la corbeille ? Cette action est irréversible.")) return;
+      await fetch('/api/trash/empty', { method: 'POST' });
+      showToast("Corbeille vidée.");
+      loadTrash();
+    }
+
+    async function loadHealth(checkHibp = false) {
+      const res = await fetch(`/api/health?hibp=${checkHibp}`);
+      const data = await res.json();
+      
+      const scoreEl = document.getElementById('health-score');
+      scoreEl.innerText = `${data.score}/100`;
+      scoreEl.style.color = data.color;
+      document.getElementById('health-rating').innerText = data.rating;
+
+      let html = `<div style="margin-top: 15px;">`;
+      if (data.weak_entries.length > 0) {
+        html += `<h4 style="color: var(--danger); margin-bottom: 8px;">⚠️ ${data.weak_entries.length} mot(s) de passe faible(s) :</h4>`;
+        html += data.weak_entries.map(w => `<div style="font-size: 0.85rem; margin-bottom: 4px;">• <strong>${escapeHtml(w.title)}</strong> (${w.strength}, ${w.entropy} bits)</div>`).join('');
+      }
+      if (data.reused_groups.length > 0) {
+        html += `<h4 style="color: var(--warning); margin: 12px 0 8px;">⚠️ Mots de passe réutilisés (${data.reused_groups.length} groupe(s)) :</h4>`;
+        html += data.reused_groups.map(g => `<div style="font-size: 0.85rem; margin-bottom: 4px;">• Même mot de passe sur : ${g.entries.map(e => e.title).join(', ')}</div>`).join('');
+      }
+      if (data.breached_entries && data.breached_entries.length > 0) {
+        html += `<h4 style="color: var(--danger); margin: 12px 0 8px;">🚨 Mots de passe compromis dans des fuites publiques :</h4>`;
+        html += data.breached_entries.map(b => `<div style="font-size: 0.85rem; margin-bottom: 4px;">• <strong>${escapeHtml(b.title)}</strong> (apparu dans ${b.breach_count.toLocaleString()} fuites)</div>`).join('');
+      }
+      if (data.weak_entries.length === 0 && data.reused_groups.length === 0) {
+        html += `<p style="color: var(--success); font-weight: bold; text-align: center;">✅ Félicitations ! Aucun doublon ni mot de passe faible détecté.</p>`;
+      }
+      html += `</div>`;
+      document.getElementById('health-details').innerHTML = html;
+    }
+
+    async function runGenerator() {
+      const type = document.getElementById('gen-type').value;
+      const len = document.getElementById('gen-len').value;
+      const words = document.getElementById('gen-words').value;
+
+      const payload = type === 'passphrase'
+        ? { type: 'passphrase', num_words: words, separator: '-', capitalize: true, include_number: true }
+        : { type: 'password', length: len, uppercase: true, lowercase: true, digits: true, symbols: true };
+
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      document.getElementById('gen-result').value = data.result;
+    }
+
+    async function quickFillPassword() {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'password', length: 18, uppercase: true, lowercase: true, digits: true, symbols: true }),
+      });
+      const data = await res.json();
+      document.getElementById('new-pwd').value = data.result;
+      document.getElementById('new-pwd').type = 'text';
+      showToast("Mot de passe fort généré !");
+    }
+
+    function toggleGenType() {
+      const type = document.getElementById('gen-type').value;
+      document.getElementById('gen-pwd-options').style.display = type === 'password' ? 'block' : 'none';
+      document.getElementById('gen-pass-options').style.display = type === 'passphrase' ? 'block' : 'none';
+      runGenerator();
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      ['tab-accounts', 'tab-new', 'tab-gen', 'tab-health', 'tab-trash'].forEach(id => {
+        document.getElementById(id).style.display = (id === tabId) ? 'block' : 'none';
+      });
+
+      if (tabId === 'tab-accounts') loadEntries();
+      if (tabId === 'tab-trash') loadTrash();
+      if (tabId === 'tab-health') loadHealth(false);
+      if (tabId === 'tab-gen') runGenerator();
+    }
+
+    function togglePasswordVisibility(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function copyText(text, label) {
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      showToast(`✔ ${label} copié !`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function filterEntries() { loadEntries(); }
+    function escapeHtml(str) { return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function escapeJs(str) { return (str || '').replace(/'/g, "\\'"); }
+
+    // --- FONCTIONS COFFRE-LEURRE (CONTRAINTE) ---
+    async function openDuressModal() {
+      try {
+        const res = await fetch('/api/duress/status');
+        const data = await res.json();
+        const banner = document.getElementById('duress-status-banner');
+        const disableBtn = document.getElementById('duress-disable-btn');
+        document.getElementById('duress-pwd').value = '';
+        document.getElementById('duress-pwd-confirm').value = '';
+        document.getElementById('duress-feedback').innerText = '';
+
+        if (data.enabled) {
+          banner.style.background = '#1b382b';
+          banner.style.color = '#2ecc71';
+          banner.innerText = '✔ Coffre-leurre actuellement ACTIF et configuré.';
+          disableBtn.style.display = 'inline-block';
+        } else {
+          banner.style.background = '#253342';
+          banner.style.color = '#95a5a6';
+          banner.innerText = '❌ Coffre-leurre actuellement DÉSACTIVÉ.';
+          disableBtn.style.display = 'none';
+        }
+        document.getElementById('duress-modal').style.display = 'flex';
+      } catch (err) {
+        showToast("Erreur lors de la vérification du coffre-leurre.");
+      }
+    }
+
+    function closeDuressModal() {
+      document.getElementById('duress-modal').style.display = 'none';
+    }
+
+    async function submitDuressSetup() {
+      const p1 = document.getElementById('duress-pwd').value.trim();
+      const p2 = document.getElementById('duress-pwd-confirm').value.trim();
+      const fb = document.getElementById('duress-feedback');
+
+      if (!p1 || p1.length < 8) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "Le mot de passe de contrainte doit comporter au moins 8 caractères.";
+        return;
+      }
+      if (p1 !== p2) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "Les deux mots de passe ne correspondent pas.";
+        return;
+      }
+
+      fb.style.color = 'var(--text-muted)';
+      fb.innerText = "Chiffrement et isolation du coffre-leurre en cours...";
+
+      try {
+        const res = await fetch('/api/duress/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: p1, action: 'enable' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast("✔ Coffre-leurre configuré avec succès !");
+          closeDuressModal();
+        } else {
+          fb.style.color = 'var(--danger)';
+          fb.innerText = data.error || "Erreur de configuration.";
+        }
+      } catch (err) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "Erreur de communication avec le serveur.";
+      }
+    }
+
+    async function submitDuressDisable() {
+      if (!confirm("Voulez-vous vraiment désactiver le coffre-leurre ?")) return;
+      try {
+        const res = await fetch('/api/duress/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'disable' })
+        });
+        if (res.ok) {
+          showToast("Coffre-leurre désactivé.");
+          closeDuressModal();
+        }
+      } catch (err) {
+        showToast("Erreur lors de la désactivation.");
+      }
+    }
+
+    // --- FONCTIONS BIOMÉTRIE (WEBAUTHN FACE ID / EMPREINTE) ---
+    function isSecureOrLocal() {
+      return window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    }
+
+    function openBiometricModal() {
+      const isSecure = isSecureOrLocal();
+      const warningDiv = document.getElementById('bio-https-warning');
+      const statusInfo = document.getElementById('bio-status-info');
+      const enrollBtn = document.getElementById('bio-enroll-action-btn');
+      const removeBtn = document.getElementById('bio-remove-action-btn');
+      const fb = document.getElementById('bio-feedback');
+      fb.innerText = '';
+
+      if (!isSecure) {
+        warningDiv.style.display = 'block';
+        const targetHost = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'localhost' : ((window._lastStatus && window._lastStatus.local_ip) || location.hostname);
+        const httpsUrl = `https://${targetHost}:5001`;
+        warningDiv.innerHTML = `
+          ⚠️ <strong>Connexion HTTPS requise pour Face ID / Empreinte :</strong><br>
+          Les navigateurs (Safari, Chrome) exigent HTTPS pour autoriser le capteur biométrique.<br><br>
+          👉 <strong>Ouvrez PassGuard en HTTPS :</strong><br>
+          <a href="${httpsUrl}" target="_blank" style="color: #3498db; font-weight: bold; font-size: 1rem; word-break: break-all; display: inline-block; margin: 6px 0;">${httpsUrl} ↗</a><br>
+          <div style="margin-top: 8px; font-size: 0.82rem; line-height: 1.4; color: #f39c12; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px;">
+            <strong>ℹ️ Première connexion (Certificat local sécurisé) :</strong><br>
+            • <em>iPhone / Safari :</em> Cliquez sur « Afficher les détails » en bas ➔ « consulter ce site web ».<br>
+            • <em>Android / Chrome :</em> Cliquez sur « Paramètres avancés » ➔ « Continuer vers le site ».
+          </div>
+        `;
+        enrollBtn.style.display = 'none';
+        removeBtn.style.display = 'none';
+      } else {
+        warningDiv.style.display = 'none';
+        enrollBtn.style.display = 'block';
+      }
+
+      const hasKey = !!localStorage.getItem('pg_bio_key');
+
+      if (hasKey) {
+        statusInfo.style.background = '#1b382b';
+        statusInfo.style.color = '#2ecc71';
+        statusInfo.innerText = '✔ Biométrie (Face ID / Empreinte) ACTIVÉE sur ce navigateur.';
+        enrollBtn.innerText = '🔄 Ré-associer / Mettre à jour la biométrie';
+        if (isSecure) removeBtn.style.display = 'block';
+      } else {
+        statusInfo.style.background = '#253342';
+        statusInfo.style.color = '#95a5a6';
+        statusInfo.innerText = '❌ Biométrie non configurée sur cet appareil.';
+        enrollBtn.innerText = '👆 Activer Face ID / Empreinte sur cet appareil';
+        removeBtn.style.display = 'none';
+      }
+
+      document.getElementById('bio-modal').style.display = 'flex';
+    }
+
+    function closeBiometricModal() {
+      document.getElementById('bio-modal').style.display = 'none';
+    }
+
+    async function enrollBiometrics() {
+      const fb = document.getElementById('bio-feedback');
+      if (!window.PublicKeyCredential) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "Votre navigateur ne prend pas en charge l'API WebAuthn.";
+        return;
+      }
+      if (!isSecureOrLocal()) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "La biométrie requiert une connexion HTTPS (ou localhost).";
+        return;
+      }
+
+      const pwd = prompt("Veuillez saisir votre mot de passe maître pour autoriser l'activation biométrique sur cet appareil :");
+      if (!pwd) return;
+
+      fb.style.color = 'var(--primary)';
+      fb.innerText = "Veuillez valider l'invitation biométrique sur votre appareil (Face ID / Empreinte)...";
+
+      try {
+        const challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        window.crypto.getRandomValues(userId);
+
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            challenge: challenge,
+            rp: { name: "PassGuard Vault" },
+            user: {
+              id: userId,
+              name: "passguard_user",
+              displayName: "Utilisateur PassGuard"
+            },
+            pubKeyCredParams: [
+              { alg: -7, type: "public-key" },  // ES256
+              { alg: -257, type: "public-key" } // RS256
+            ],
+            authenticatorSelection: {
+              userVerification: "required"
+            },
+            timeout: 60000
+          }
+        });
+
+        if (credential) {
+          localStorage.setItem('pg_bio_key', btoa(unescape(encodeURIComponent(pwd))));
+          localStorage.setItem('pg_bio_time', new Date().toISOString());
+          fb.style.color = 'var(--success)';
+          fb.innerText = "✔ Biométrie configurée avec succès !";
+          showToast("✔ Face ID / Empreinte activé !");
+          setTimeout(() => closeBiometricModal(), 1200);
+          checkStatus();
+        }
+      } catch (err) {
+        fb.style.color = 'var(--danger)';
+        fb.innerText = "Authentification biométrique annulée ou non reconnue : " + err.message;
+      }
+    }
+
+    function disableBiometrics() {
+      localStorage.removeItem('pg_bio_key');
+      localStorage.removeItem('pg_bio_time');
+      showToast("Biométrie désactivée sur cet appareil.");
+      closeBiometricModal();
+      checkStatus();
+    }
+
+    async function unlockWithBiometrics() {
+      const encPwd = localStorage.getItem('pg_bio_key');
+      if (!encPwd) {
+        showToast("Aucune clé biométrique enregistrée sur cet appareil.");
+        return;
+      }
+
+      const errBox = document.getElementById('auth-error');
+      errBox.style.color = 'var(--primary)';
+      errBox.innerText = "Scan biométrique en cours (Face ID / Empreinte)...";
+
+      try {
+        const challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            userVerification: "required"
+          }
+        });
+
+        if (assertion) {
+          errBox.innerText = "Empreinte validée ! Déchiffrement Argon2id...";
+          const plainPwd = decodeURIComponent(escape(atob(encPwd)));
+          document.getElementById('master-pwd').value = plainPwd;
+          document.getElementById('unlock-submit-btn').click();
+        }
+      } catch (err) {
+        errBox.style.color = 'var(--danger)';
+        errBox.innerText = "Biométrie annulée ou échouée. Veuillez utiliser votre mot de passe.";
+      }
+    }
+
+    // Gestion native du glisser-déposer pour la zone de documents
+    function initDropzoneEvents() {
+      const dropzone = document.getElementById('quick-file-dropzone');
+      if (!dropzone) return;
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('dragover');
+        }, false);
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('dragover');
+        }, false);
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          const fileInput = document.getElementById('quick-file-input');
+          fileInput.files = dt.files;
+          handleQuickFileImport({ target: fileInput });
+        }
+      }, false);
+    }
+
+    // Init et synchronisation continue (ex: retrait clé USB sur PC ou verrouillage distant)
+    initDropzoneEvents();
+    checkStatus();
+    setInterval(checkStatus, 2000);
+
+    // Détection immédiate lors du retour sur l'onglet ou déverrouillage de l'écran du smartphone
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkStatus();
+      }
+    });
+  </script>
+</body>
+</html>
